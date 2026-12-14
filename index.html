@@ -1,0 +1,439 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+      <title>CareerPulse AI — Personal Career & Placement Intelligence</title>
+      <link rel="stylesheet" href="/static/styles.css" />
+    </head>
+    <body>
+      <div class="app-shell">
+        <aside class="sidebar">
+          <div class="brand">
+            <div class="brand-mark">CP</div>
+            <div>
+              <div class="brand-title">CareerPulse AI</div>
+              <div class="brand-sub">Placement Intelligence</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="nav-section-label">Your Journey</div>
+            <nav class="nav-list" aria-label="Main navigation">
+              <button class="nav-item active" data-view="overview">
+                <span class="nav-item-left"><span class="nav-icon">◈</span><span>Overview</span></span>
+                <span class="nav-pill" id="navReadyBadge">—</span>
+              </button>
+              <button class="nav-item" data-view="profile">
+                <span class="nav-item-left"><span class="nav-icon">✎</span><span>Resume &amp; Goals</span></span>
+                <span class="nav-pill" id="navAtsBadge">—</span>
+              </button>
+              <button class="nav-item" data-view="gaps">
+                <span class="nav-item-left"><span class="nav-icon">⌖</span><span>Skill Gaps</span></span>
+                <span class="nav-pill" id="navGapsBadge">—</span>
+              </button>
+              <button class="nav-item" data-view="roadmap">
+                <span class="nav-item-left"><span class="nav-icon">⚑</span><span>Career Roadmap</span></span>
+                <span class="nav-pill" id="navRoadmapBadge">—</span>
+              </button>
+              <button class="nav-item" data-view="interview">
+                <span class="nav-item-left"><span class="nav-icon">✦</span><span>Interview Studio</span></span>
+                <span class="nav-pill" id="navInterviewBadge">—</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="sidebar-tip">
+            <strong>Quick Tip</strong>
+            <p>Start in <em>Resume &amp; Goals</em>, paste or drop your CV, and click <strong>Save &amp; Regenerate</strong> to tailor every
+            tab.</p>
+          </div>
+
+          <div class="sidebar-footer">
+            <div class="llm-status-pill" id="llmStatusPill">
+              <span class="status-dot"></span>
+              <span id="llmStatusLabel">Engine: Local AI</span>
+            </div>
+            <button class="btn btn-ghost btn-sm full-width" id="openSettingsBtn">AI Provider Settings</button>
+          </div>
+        </aside>
+
+        <div class="main-area">
+          <header class="topbar">
+            <div class="topbar-left">
+              <h1 id="viewTitle">Intelligence Overview</h1>
+              <p id="viewSubtitle" class="muted">Real-time synthesis of your resume, skill readiness, and placement strategy.</p>
+            </div>
+            <div class="topbar-actions">
+              <button class="btn btn-ghost btn-sm" id="themeToggleBtn" title="Switch light or dark theme">🌙 Dark Mode</button>
+              <div class="persona-picker">
+                <label for="personaSelect" class="sr-only">Load sample student persona</label>
+                <select id="personaSelect" title="Switch sample student persona">
+                  <option value="">Try Sample Student...</option>
+                </select>
+              </div>
+              <a href="/api/export/markdown" class="btn btn-secondary btn-sm" download="career-placement-plan.md">Export Plan (.md)</a>
+              <button class="btn btn-primary btn-sm" id="quickAnalyzeBtn">Recalculate Plan</button>
+            </div>
+          </header>
+
+          <div id="toastBanner" class="toast hidden" role="status"></div>
+
+          <main class="content-scroll">
+            <section id="view-overview" class="view active">
+              <div id="overviewHero" class="hero-banner"></div>
+
+              <div class="step-strip">
+                <button type="button" class="step-card" data-jump="profile">
+                  <span class="step-num">1</span>
+                  <div>
+                    <div class="step-title">Upload Resume &amp; Goals</div>
+                    <div class="step-desc">Parse skills &amp; ATS score</div>
+                  </div>
+                </button>
+                <button type="button" class="step-card" data-jump="gaps">
+                  <span class="step-num">2</span>
+                  <div>
+                    <div class="step-title">Inspect Skill Gaps</div>
+                    <div class="step-desc">Compare vs target tier</div>
+                  </div>
+                </button>
+                <button type="button" class="step-card" data-jump="roadmap">
+                  <span class="step-num">3</span>
+                  <div>
+                    <div class="step-title">Follow Weekly Roadmap</div>
+                    <div class="step-desc">Check off milestones</div>
+                  </div>
+                </button>
+                <button type="button" class="step-card" data-jump="interview">
+                  <span class="step-num">4</span>
+                  <div>
+                    <div class="step-title">Mock Interview Drills</div>
+                    <div class="step-desc">Practice &amp; get feedback</div>
+                  </div>
+                </button>
+              </div>
+
+              <div class="kpi-grid" id="overviewKpis"></div>
+
+              <div class="two-col-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>Skill Readiness Radar</h2>
+                      <p class="muted">Your current profile vs. target role &amp; tier benchmark</p>
+                    </div>
+                    <span class="badge badge-indigo" id="radarRoleBadge">Target</span>
+                  </div>
+                  <div id="radarChartContainer" class="radar-wrap"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>Career Role Fit Matrix</h2>
+                      <p class="muted">Click any role below to switch your target career path</p>
+                    </div>
+                  </div>
+                  <div id="roleFitList" class="fit-list"></div>
+                </div>
+              </div>
+
+              <div class="two-col-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>Next Action Spotlight</h2>
+                      <p class="muted">Your immediate next milestone &amp; highest-leverage gaps</p>
+                    </div>
+                    <button class="btn btn-ghost btn-sm" data-jump="roadmap">Open Roadmap →</button>
+                  </div>
+                  <div id="nextFocusBox" style="margin-bottom:14px"></div>
+                  <div id="overviewTopGaps"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>AI Placement Strategist Memo</h2>
+                      <p class="muted">Actionable guidance tailored to your timeline</p>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" id="runStrategyCoachBtn">Generate Memo</button>
+                  </div>
+                  <div id="strategyMemoBox" class="coach-box">
+                    Click "Generate Memo" to get a personalized placement briefing for your current gaps and timeline.
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section id="view-profile" class="view">
+              <div id="unsavedBanner" class="unsaved-banner hidden">
+                <span>You have unsaved changes. Click <strong>Save &amp; Regenerate Intelligence</strong> to update your roadmap and gap
+                analysis.</span>
+                <button type="button" class="btn btn-primary btn-sm" id="bannerSaveBtn">Save &amp; Update Now</button>
+              </div>
+
+              <div class="two-col-grid profile-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>Student Profile &amp; Career Goals</h2>
+                      <p class="muted">Set your target role, company tier, interests, and weekly study capacity</p>
+                    </div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="startFreshBtn" title="Clear sample data and enter your own
+                    details">Clear / My Profile</button>
+                  </div>
+                  <form id="profileForm" class="form-stack">
+                    <div class="form-row-2">
+                      <label class="field">
+                        <span>Full Name</span>
+                        <input type="text" id="inputName" required />
+                      </label>
+                      <label class="field">
+                        <span>Degree &amp; Graduation</span>
+                        <input type="text" id="inputDegree" placeholder="e.g., B.Tech CS, 2027" />
+                      </label>
+                    </div>
+
+                    <div class="form-row-2">
+                      <label class="field">
+                        <span>Target Placement Role</span>
+                        <select id="inputTargetRole"></select>
+                      </label>
+                      <label class="field">
+                        <span>Target Company Tier</span>
+                        <select id="inputCompanyTier"></select>
+                      </label>
+                    </div>
+
+                    <div class="form-row-2">
+                      <label class="field">
+                        <span>Preparation Timeline: <strong id="timelineVal">12</strong> weeks</span>
+                        <input type="range" id="inputTimeline" min="4" max="24" step="1" />
+                      </label>
+                      <label class="field">
+                        <span>Weekly Study Budget: <strong id="hoursVal">15</strong> hrs/wk</span>
+                        <input type="range" id="inputHours" min="5" max="40" step="1" />
+                      </label>
+                    </div>
+
+                    <label class="field">
+                      <span>Career Goal Statement</span>
+                      <textarea id="inputGoal" rows="2" placeholder="Describe your target role, domain, and placement objective..."></textarea>
+                    </label>
+
+                    <div class="field">
+                      <span>Interests &amp; Domains (pick 2–4)</span>
+                      <div id="interestChips" class="chip-grid"></div>
+                    </div>
+
+                    <div class="form-actions">
+                      <button type="submit" class="btn btn-primary">Save &amp; Regenerate Intelligence</button>
+                    </div>
+                  </form>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>Resume Ingestion &amp; ATS Diagnostics</h2>
+                      <p class="muted">Drop a resume file or edit text below for instant skill extraction</p>
+                    </div>
+                  </div>
+                  <div id="resumeDropzone" class="dropzone">
+                    <div>
+                      <strong style="font-size:0.86rem">Drag &amp; drop resume (.pdf, .docx, .txt, .md)</strong>
+                      <div class="muted" style="font-size:0.76rem">Processed locally on your machine — private and instant.</div>
+                    </div>
+                    <label class="btn btn-secondary btn-sm file-btn">
+                      Browse File
+                      <input type="file" id="resumeFileInput" accept=".txt,.md,.docx,.pdf" hidden />
+                    </label>
+                  </div>
+                  <textarea id="inputResumeText" class="resume-editor" rows="10" placeholder="Paste your resume text here..."></textarea>
+                  <div class="resume-toolbar">
+                    <button type="button" class="btn btn-secondary btn-sm" id="scanResumeBtn">Scan ATS &amp; Extract Skills</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="runResumeCritiqueBtn">AI Bullet Rewriter</button>
+                  </div>
+                  <div id="resumeDiagnostics" class="diagnostics-box"></div>
+                  <div id="resumeCritiqueBox" class="coach-box hidden" style="margin-top:10px"></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Verified Skills &amp; Proficiency Calibration</h2>
+                    <p class="muted">1 = Beginner • 2 = Working • 3 = Proficient • 4 = Advanced • 5 = Expert</p>
+                  </div>
+                  <div class="inline-add-skill">
+                    <select id="addSkillSelect"></select>
+                    <button type="button" class="btn btn-secondary btn-sm" id="addSkillBtn">+ Add Skill</button>
+                  </div>
+                </div>
+                <div id="skillCalibrationGrid" class="skill-calib-grid"></div>
+              </div>
+
+              <div class="flow-footer">
+                <button type="button" class="btn btn-secondary" data-jump="overview">← Back to Overview</button>
+                <button type="button" class="btn btn-primary" data-jump="gaps">Next: Inspect Skill Gaps →</button>
+              </div>
+            </section>
+
+            <section id="view-gaps" class="view">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Role Benchmark &amp; Gap Breakdown</h2>
+                    <p class="muted" id="gapSummarySub"></p>
+                  </div>
+                  <div class="gap-controls">
+                    <input type="text" id="gapSearchInput" placeholder="Search skill..." class="gap-search-input" />
+                    <div class="filter-pills" id="gapFilterPills">
+                      <button class="pill active" data-filter="all">All</button>
+                      <button class="pill" data-filter="critical_gap">Critical Gaps</button>
+                      <button class="pill" data-filter="level_up">Level Up</button>
+                      <button class="pill" data-filter="core_gap">Core Gaps</button>
+                      <button class="pill" data-filter="strong">Ready</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="gapMatrixList" class="gap-matrix"></div>
+              </div>
+
+              <div class="flow-footer">
+                <button type="button" class="btn btn-secondary" data-jump="profile">← Back to Resume &amp; Goals</button>
+                <button type="button" class="btn btn-primary" data-jump="roadmap">Next: View Career Roadmap →</button>
+              </div>
+            </section>
+
+            <section id="view-roadmap" class="view">
+              <div class="card roadmap-banner" id="roadmapSummaryBanner"></div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Adaptive Week-by-Week Milestones</h2>
+                    <p class="muted">Check off completed weeks and save personal study notes.</p>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <div class="filter-pills" id="roadmapPhasePills">
+                      <button class="pill active" data-phase="all">All Phases</button>
+                      <button class="pill" data-phase="1">Phase 1</button>
+                      <button class="pill" data-phase="2">Phase 2</button>
+                      <button class="pill" data-phase="3">Phase 3</button>
+                      <button class="pill" data-phase="4">Phase 4</button>
+                    </div>
+                    <div id="roadmapProgressBadge" class="badge badge-emerald">0% Complete</div>
+                    <button type="button" class="btn btn-ghost btn-sm" id="printPlanBtn">Print / PDF</button>
+                  </div>
+                </div>
+                <div id="roadmapTimeline" class="timeline-list"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Tailored Capstone Project Blueprints</h2>
+                    <p class="muted">Designed to bridge your exact skill gaps while showcasing your interests.</p>
+                  </div>
+                </div>
+                <div id="capstoneGrid" class="capstone-grid"></div>
+              </div>
+
+              <div class="flow-footer">
+                <button type="button" class="btn btn-secondary" data-jump="gaps">← Back to Skill Gaps</button>
+                <button type="button" class="btn btn-primary" data-jump="interview">Next: Practice Interviews →</button>
+              </div>
+            </section>
+
+            <section id="view-interview" class="view">
+              <div class="two-col-grid">
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>Interview Loop Strategy</h2>
+                      <p class="muted" id="interviewStrategySub"></p>
+                    </div>
+                  </div>
+                  <div id="loopBreakdownList" class="loop-list"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-header">
+                    <div>
+                      <h2>DSA &amp; System Design Sheet</h2>
+                      <p class="muted" id="dsaTotalSub"></p>
+                    </div>
+                  </div>
+                  <div id="dsaPlanList" class="dsa-list"></div>
+                  <h3 class="subhead">Core System / Domain Design Topics</h3>
+                  <ul id="designTopicsList" class="bullet-list"></ul>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h2>Interactive Mock Interview Lab</h2>
+                    <p class="muted" id="interviewLabStats">Practice role-specific &amp; STAR questions with a timer and rubric evaluator.</p>
+                  </div>
+                  <div class="timer-widget">
+                    <span id="timerDisplay" class="timer-clock">00:00</span>
+                    <button type="button" class="btn btn-secondary btn-sm" id="timerToggleBtn">Start Timer</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="timerResetBtn">Reset</button>
+                  </div>
+                </div>
+                <div class="interview-studio-grid">
+                  <div id="questionSelectorList" class="question-list"></div>
+                  <div id="questionWorkspace" class="question-workspace"></div>
+                </div>
+              </div>
+
+              <div class="flow-footer">
+                <button type="button" class="btn btn-secondary" data-jump="roadmap">← Back to Career Roadmap</button>
+                <button type="button" class="btn btn-primary" data-jump="overview">Back to Overview ◈</button>
+              </div>
+            </section>
+          </main>
+        </div>
+      </div>
+
+      <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h2 id="settingsTitle">AI Provider Settings</h2>
+            <button class="btn btn-ghost btn-sm" id="closeSettingsBtn" aria-label="Close settings">✕</button>
+          </div>
+          <p class="muted" style="margin:0;font-size:0.84rem">
+            CareerPulse AI works 100% offline with its built-in deterministic intelligence engine. Optionally connect a Google Gemini or OpenAI
+            API key for custom bullet rewrites and answer evaluations.
+          </p>
+          <form id="llmSettingsForm" class="form-stack">
+            <label class="field">
+              <span>Coaching Engine Mode</span>
+              <select id="llmProviderSelect">
+                <option value="local">Built-in Local Intelligence Engine (Offline, Free)</option>
+                <option value="gemini">Google Gemini API</option>
+                <option value="openai">OpenAI API</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Model Name (optional)</span>
+              <input type="text" id="llmModelInput" placeholder="e.g. gemini-2.5-flash or gpt-4o-mini" />
+            </label>
+            <label class="field">
+              <span>API Key (stored locally in SQLite)</span>
+              <input type="password" id="llmApiKeyInput" placeholder="Leave blank to keep existing key" />
+            </label>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary full-width">Save Settings</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <script src="app.js"></script>
+    </body>
+    </html>
